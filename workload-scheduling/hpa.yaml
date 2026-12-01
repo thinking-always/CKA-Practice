@@ -1,0 +1,25 @@
+#prepare the environment
+kubectl create ns autoscale
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/hpa/deployment.yaml
+
+#cleanup the environment
+kubectl delete ns autoscale
+
+#task
+Create a new HorizontalPodAutoscaler (HPA) named apache-server in the 
+autoscale namespace. This HPA must target the existing Deployment called 
+apache-server in the autoscale namespace.  
+● Set the HPA to target for 50% CPU usage per pod.  
+● Configure hpa to have at min 1 Pod and no more than 4 Pods[max]. 
+● Also, we have to set the downscale stabilization window to 30 seconds
+
+#command
+kubectl autoscale -n autoscale deployment apache-server  --cpu=50% --min=1 --max=4
+k get -n autoscale hpa
+k get -n autoscale hpa -o yaml  #to see yaml file
+
+k edit -n autoscale hpa apache-server
+spec:
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 30
