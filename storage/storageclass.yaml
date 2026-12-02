@@ -1,0 +1,30 @@
+#prepare the environment
+none
+
+#cleanup the environment
+kubectl delete sc low-latency
+
+#task
+● Create a new StorageClass named low-latency that uses the 
+existing provisioner rancher.io/local-path.  
+● Set the VolumeBindingMode to WaitForFirstConsumer. 
+(Mandatory or the score will be reduced.)  
+● Make the newly created StorageClass (low-latency) the default
+StorageClass in the cluster.
+● Do NOT modify any existing Deployments or 
+PersistentVolumeClaims. (If modified, the score will be reduced)
+
+#command
+k apply -f - <<EOF
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: low-latency
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner:  rancher.io/local-path
+volumeBindingMode: WaitForFirstConsumer
+EOF
+
+#check storageclass
+k get sc
