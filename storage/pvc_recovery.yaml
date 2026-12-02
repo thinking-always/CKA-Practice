@@ -1,0 +1,77 @@
+#prepare the environment
+mkdir -p /home/cka0001/mariadb
+kubectl create ns mariadb
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/pvc/storageclass.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/pvc/pv.yaml
+curl -o ~/mariadb-deploy.yaml https://raw.githubusercontent.com/kubetm/exam-c/main/pvc/mariadb-deploy.yaml
+
+#cleanup the environment
+kubectl delete ns mariadb
+kubectl delete pv mariadb-pv
+kubectl delete sc local-path
+rm -rf mariadb-deploy.yaml
+rm -rf /home/cka0001/mariadb
+
+#task
+A user accidentally deleted the MariaDB Deployment in the mariadb 
+namespace, which was configured with persistent storage. Your responsibility 
+is re-establish the Deployment while ensuring data is preserved by reusing 
+the available PersistentVolume.
+● A PersistentVolume already exists and is retained for reuse 
+(only one PV exists).
+● Create a PersistentVolumeClaim (PVC) named mariadb in the 
+mariadb namespace with the following spec:- Access mode: ReadWriteOnce- Storage: 250Mi
+● Edit the MariaDB Deploy file located at ~/mariadb-deploy.yaml 
+to use the PVC created in the previous step.
+● Apply the updated Deployment file to the cluster.
+● Ensure the MariaDB Deployment is running and Stable
+
+#command
+k apply -f - <<EOF
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mariadb
+  namespace: mariadb
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 250Mi
+  storageClassName: local-path
+EOF
+
+
+k get pvc -n mariadb
+
+vi ~/mariadb-deploy.yaml
+ apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb
+  namespace: mariadb
+spec:
+  selector:
+    matchLabels:
+      app: mariadb
+  template:
+    metadata:
+      labels:
+        app: mariadb
+    spec:
+      containers:
+        - name: mariadb
+          image: busybox
+          command: ['sh', '-c', 'echo "init data" > /var/lib/mysql/data.db && sleep 3600']
+          volumeMounts:
+            - name: mysql-persistent-storage
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mysql-persistent-storage
+          persistentVolumeClaim:
+            claimName: mariadb #<-- add pvc name here
+
+k apply -f~/mariadb-deploy.yaml
+
