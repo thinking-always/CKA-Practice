@@ -1,0 +1,35 @@
+#prepare the environment
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/namespace-backend.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/namespace-frontend.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/deployment-backend.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/deployment-frontend.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/networkpolicy.yaml
+mkdir -p /home/cka0001/netpol
+curl -o ~/netpol/netpol1.yaml https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/netpol1.yaml
+curl -o ~/netpol/netpol2.yaml https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/netpol2.yaml
+curl -o ~/netpol/netpol3.yaml https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/netpol3.yaml
+
+#cleanup the environment
+kubectl delete ns frontend
+kubectl delete ns backend
+rm -rf ~/netpol
+
+#task
+We have frontend and backend Deployments in separate namespaces 
+(frontend and backend). They need to communicate.
+Analyze: Inspect the frontend and backend Deployments to understand their 
+communication requirements.
+Apply: From the NetworkPolicy YAML files in the ~/netpol folder, choose one 
+to apply. It must:
+● Allow communication between frontend and backend.
+● Be as restrictive as possible (least permissive)
+● Do not delete or change the existing deny-all netpol's
+Failure to follow these rules may result in a score reduction or zero
+
+#command
+k get networkpolicies.networking.k8s.io -n backend -o yaml
+k get -n backend pod -o wide
+k exec -n frontend frontend-6d64f59cc5-mpgn2 -it -- curl 20.108.82.2012:8080
+cd ~/netpol
+k apply -f netpol2.yaml
+ exec -n frontend frontend-6d64f59cc5-mpgn2 -it -- curl 20.108.82.2012:8080
