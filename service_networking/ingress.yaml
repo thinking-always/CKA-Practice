@@ -1,0 +1,47 @@
+#prepare the environment
+cat << EOF >> /etc/hosts
+192.168.56.40 example.org
+EOF
+kubectl create ns echo-sound
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/ingress/deployment.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/ingress/service.yaml
+
+#cleanup the environment
+kubectl delete ns echo-sound
+sudo sed -i '/^192\.168\.56\.40 example\.org$/d' /etc/hosts
+
+#task
+Create a new Ingress resource echo in the echo-sound namespace.
+● Exposing Service echoserver-service on http://example.org/echo using 
+Service port 8080.
+● The availability of Service echoserver-service can be checked using the 
+following command, which should return 200:
+[candidate@cka0001]$ curl -o /dev/null -s -w "%{http_code}\n" 
+http://example.org/echo
+
+#command
+k get ingressclasses.networking.k8s.io
+NAME    CONTROLLER             PARAMETERS   AGE
+nginx   k8s.io/ingress-nginx   <none>       2d1h
+
+
+k apply -f - <<EOF
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: echo
+  namespace: echo-sound 
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: example.org
+    http:
+      paths:
+      - path: /echo
+        pathType: Prefix
+        backend:
+          service:
+            name: echoserver-service
+            port:
+              number: 8080
+EOF
