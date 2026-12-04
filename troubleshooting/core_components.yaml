@@ -1,0 +1,26 @@
+#prepare the environment
+sudo sed -i 's|--etcd-servers=https://127.0.0.1:2379|--etcd-servers=https://192.168.56.41:2379|' /etc/kubernetes/manifests/kube-apiserver.yaml
+sudo sed -i '/requests:/a\      # It is recommended to allocate kube-scheduler'\''s resources to 10% of the worker node'\''s resources.' /etc/kubernetes/manifests/kube-scheduler.yaml
+sudo sed -i 's/cpu: 100m/cpu: 4/' /etc/kubernetes/manifests/kube-scheduler.yaml
+
+#cleanup the environment
+# none
+
+#task
+A kubeadm provisioned cluster was migrated to a new machine. Requires 
+configuration changes to run successfully.
+• We need fix a single-node cluster that got broken during machine migration.
+• Identify the broken cluster components and investigate what caused to 
+break those components.
+• The decommissioned cluster used an external etcd server.
+• Next, fix the configuration of all broken cluster components.
+• Ensure to restart all necessary services and components for changes to 
+take effect.
+• Finally, ensure the cluster, single node and all pods are Ready
+
+#command
+sudo vi kube-apiserver.yaml
+--etcd-servers=https://192.168.56.40:2379 -> --etcd-servers=https://127.0.0.1:2379
+
+sudo vi kube-scheduler.yaml
+cpu: 4 - cpu: 100m
