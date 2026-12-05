@@ -1,0 +1,53 @@
+#prepare the environment
+kubectl create ns relative-fawn
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/resource/deployment-mariadb.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/resource/deployment-wordpress.yaml
+
+#cleanup the environment
+kubectl delete ns relative-fawn
+
+#task
+A WordPress application with 3 replicas in the relative-fawn namespace 
+consists of: cpu 1 memory 1024Mi  
+Adjust all Pod resource requests as follows:
+• Divide node resources evenly across all 3 pods.  
+• Give each Pod a fair share of CPU and memory.  
+• Add enough overhead to keep the node stable.
+Use the exact same requests for both containers and init containers. You are 
+not required to change any resource limits.
+It may help to temporarily scale the WordPress Deployment to 0 replicas 
+while updating the resource requests. 
+After updates, confirm: 
+• WordPress keeps 3 replicas. 
+• All Pods are running and ready.
+
+#command
+k get deployments.apps -A
+NAMESPACE         NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+autoscale         apache-server              1/1     1            1           3d14h
+backend           backend                    1/1     1            1           39h
+calico-system     calico-apiserver           2/2     2            2           3d17h
+calico-system     calico-kube-controllers    1/1     1            1           3d17h
+calico-system     calico-typha               1/1     1            1           3d17h
+cert-manager      cert-manager               1/1     1            1           3d17h
+cert-manager      cert-manager-cainjector    1/1     1            1           3d17h
+cert-manager      cert-manager-webhook       1/1     1            1           3d17h
+frontend          frontend                   1/1     1            1           39h
+ingress-nginx     ingress-nginx-controller   1/1     1            1           3d17h
+kube-system       coredns                    2/2     2            2           3d17h
+kube-system       metrics-server             1/1     1            1           3d17h
+nginx-gateway     ngf-nginx-gateway-fabric   1/1     1            1           3d16h
+relative-fawn     mariadb                    1/1     1            1           7m50s
+#컴테이너 하나가 배포가 안됌
+relative-fawn     wordpress                  2/3     0            0           7m47s
+sp-culator        front-end                  3/3     3            3           3d13h
+tigera-operator   tigera-operator            1/1     1            1           3d17h
+
+#노드으 자원이 부족해서 생긴 문제
+k describe nodes 
+
+#wordpress의 replicas를 먼저 0으로 설정
+k edit deploy -n relative-fawn wordpress
+
+#wordpress의 cpu,memory 값을 600m로 수정
+k edit deploy -n relative-fawn wordpress
