@@ -1,0 +1,46 @@
+#prepare the environment
+kubectl create ns priority
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/priorityclass/deployment-others.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/priorityclass/deployment-busybox.yaml
+
+#cleanup the environment
+k delete priorityclass high-priority
+k delete ns priority
+
+#task
+Create a new PriorityClass named high-priority for user-workloads with a 
+value that is one less than the highest existing user-defined priority class 
+value.  
+Patch the existing Deployment busybox-logger running in the priority 
+namespace to use the high-priority priority class.  
+Ensure that the busybox-logger Deployment rolls out successfully with the 
+new priority class set.  
+It is expected that Pods from other Deployments running in the priority 
+namespace are evicted.
+Do not modify other Deployments running in the priority namespace. Failure 
+to do so may result in a reduced score
+
+#command
+k apply -f - <<EOF
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority
+value: 999999999
+EOF
+
+k get priorityclasses.scheduling.k8s.io
+
+k edit -n priority deploy busybox-logger
+#파드에 해당 옵션 추가 container이랑 같은 라인
+priorityClassName: high-priority
+
+
+k get pod -n priority
+NAME                              READY   STATUS    RESTARTS   AGE
+busybox-logger-66b4b75f4f-28pws   1/1     Running   0          103s
+busybox-logger-66b4b75f4f-5548r   1/1     Running   0          4m2s
+busybox-logger-66b4b75f4f-b4dsd   1/1     Running   0          3m9s
+others-748b8ff466-l9k55           0/1     Pending   0          3m9s
+others-748b8ff466-qbmfl           0/1     Pending   0          102s
+others-748b8ff466-zhgtx           0/1     Pending   0          4m1s
