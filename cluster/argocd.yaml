@@ -1,0 +1,39 @@
+#prepare the environment
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/helm/argocd-3.1.8/application-crd.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/helm/argocd-3.1.8/applicationset-crd.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/helm/argocd-3.1.8/appproject-crd.yaml
+
+#cleanup the environment
+helm uninstall argocd -n argocd
+helm repo remove argo
+kubectl delete -f https://raw.githubusercontent.com/kubetm/exam-c/main/helm/argocd-3.1.8/application-crd.yaml
+kubectl delete -f https://raw.githubusercontent.com/kubetm/exam-c/main/helm/argocd-3.1.8/applicationset-crd.yaml
+kubectl delete -f https://raw.githubusercontent.com/kubetm/exam-c/main/helm/argocd-3.1.8/appproject-crd.yaml
+kubectl delete ns argocd
+rm -rf ~/argo-helm.yaml
+
+#task
+Install Argo CD in the cluster:
+Add the official Argo CD Helm repository with the name argo. 
+* Repository Path: https://argoproj.github.io/argo-helm/
+The Argo CD CRDs have already been pre-installed in the cluster.
+Generate a helm template of the Argo CD Helm chart version 8.6.4 for the 
+argocd namespace and save it to ~/argo-helm.yaml.
+Configure the chart to not install CRDs.
+Install Argo CD using Helm with release name argocd using the same version 
+and configuration as used in the template 8.6.4.
+Install it in the argocd namespace and configure it to not install CRDs.
+You do not need to configure access to the Argo CD server UI
+
+#command
+helm repo add argo https://argoproj.github.io/argo-helm/
+
+helm repo list
+
+helm search repo
+
+helm template argocd argo/argo-cd -n argocd --version 8.6.4 --set crds.install=false >  ~/argo-helm.yaml
+
+helm install argocd argo/argo-cd -n argocd --version 8.6.4 --set crds.install=false --create-namespace
+
+k get pod -A
