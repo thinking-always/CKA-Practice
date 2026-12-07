@@ -1,11 +1,14 @@
 #prepare the environment
+---
 kubectl create ns sp-culator
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/service/deployment.yaml
 
 #cleanup the environment
+---
 kubectl delete ns sp-culator
 
 #task
+---
 Reconfigure the existing Deployment front-end in namespace 
 sp-culator to expose port 80/tcp of the existing container nginx.  
 Create a new Service named front-end-svc exposing the container port 
@@ -13,6 +16,9 @@ Create a new Service named front-end-svc exposing the container port
 Configure the new Service to also expose the individual pods via & NodePort
 
 #command
+
+#기존 front-end deploy의 80번 포트를 노출시킵니다.
+---
 k edit deploy -n sp-culator front-end
 
 apiVersion: apps/v1
@@ -60,6 +66,11 @@ spec:
       securityContext: {}
       terminationGracePeriodSeconds: 30
 
+
+#NodePort service를 생성합니다.
+#selector값은 deploy의 label과 매치합니다.
+#nodeport를 별도록 설정하지 않으면 랜던한 값으로 생성됩니다.
+---
 k apply -f - <<EOF
 apiVersion: v1
 kind: Service
@@ -74,3 +85,38 @@ spec:
     - port: 80
       targetPort: 80
 EOF
+
+#서비스를 검색하여 랜덤으로 할당된 노드포트를 조회합니다.
+---
+k get svc -n sp-culator
+NAME            TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+front-end-svc   NodePort   10.106.10.148   <none>        80:30785/TCP   3d18h
+
+#해당 노드포트로 api를 호출합니다.
+---
+curl localhost:30785
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+    body {
+        width: 35em;
+        margin: 0 auto;
+        font-family: Tahoma, Verdana, Arial, sans-serif;
+    }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
