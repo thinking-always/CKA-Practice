@@ -1,10 +1,13 @@
 #prepare the environment
+---
 none
 
 #cleanup the environment
+---
 kubectl delete sc low-latency
 
 #task
+---
 ● Create a new StorageClass named low-latency that uses the 
 existing provisioner rancher.io/local-path.  
 ● Set the VolumeBindingMode to WaitForFirstConsumer. 
@@ -15,6 +18,15 @@ StorageClass in the cluster.
 PersistentVolumeClaims. (If modified, the score will be reduced)
 
 #command
+
+#storageclass.yaml을 생성합니다.
+---
+
+#각 옵션의 의미
+provisioner =	볼륨을 만드는 플러그인 (EBS, NFS, local 등)
+volumeBindingMode =	Immediate(즉시) / WaitForFirstConsumer(파드 스케줄 후)
+allowVolumeExpansion =	PVC 용량 확장 허용 여부
+
 k apply -f - <<EOF
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
@@ -26,5 +38,9 @@ provisioner:  rancher.io/local-path
 volumeBindingMode: WaitForFirstConsumer
 EOF
 
-#check storageclass
+
+#storageclass가 생성되었는지 확인합니다.
+---
 k get sc
+NAME                    PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+low-latency (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  22s

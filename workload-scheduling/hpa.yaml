@@ -4,6 +4,7 @@ kubectl create ns autoscale
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/hpa/deployment.yaml
 
 #cleanup the environment
+---
 kubectl delete ns autoscale
 
 #task
