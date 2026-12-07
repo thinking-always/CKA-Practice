@@ -1,4 +1,5 @@
 #prepare the environment
+---
 kubectl create ns autoscale
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/hpa/deployment.yaml
 
@@ -6,6 +7,7 @@ kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/hpa/deplo
 kubectl delete ns autoscale
 
 #task
+---
 Create a new HorizontalPodAutoscaler (HPA) named apache-server in the 
 autoscale namespace. This HPA must target the existing Deployment called 
 apache-server in the autoscale namespace.  
@@ -14,10 +16,24 @@ apache-server in the autoscale namespace.
 ● Also, we have to set the downscale stabilization window to 30 seconds
 
 #command
+
+#hap를 생성합니다(min 1, max 4, target cpu 50%)
+#cpu가 50일때, pod를 scale up/down 합니다. 
+#최소1개에서 최대 4개까지 scale up/down 합니다.
+---
 kubectl autoscale -n autoscale deployment apache-server  --cpu=50% --min=1 --max=4
+
+# hpa가 생성되었는지 확인합니다.
+---
 k get -n autoscale hpa
+
+#yaml 파일을 확인합니다.
+---
 k get -n autoscale hpa -o yaml  #to see yaml file
 
+#stabilizationWindowSeconds을 축가합니다.
+#stabilizationWindowSeconds= 30으로 설정하면, scale down이 발생할때, 30초 동안은 scale down을 하지 않습니다.
+---
 k edit -n autoscale hpa apache-server
 spec:
   behavior:
