@@ -1,4 +1,5 @@
 #prepare the environment
+---
 mkdir -p /home/cka0001/mariadb
 kubectl create ns mariadb
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/pvc/storageclass.yaml
@@ -6,6 +7,7 @@ kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/pvc/pv.ya
 curl -o ~/mariadb-deploy.yaml https://raw.githubusercontent.com/kubetm/exam-c/main/pvc/mariadb-deploy.yaml
 
 #cleanup the environment
+---
 kubectl delete ns mariadb
 kubectl delete pv mariadb-pv
 kubectl delete sc local-path
@@ -13,6 +15,7 @@ rm -rf mariadb-deploy.yaml
 rm -rf /home/cka0001/mariadb
 
 #task
+---
 A user accidentally deleted the MariaDB Deployment in the mariadb 
 namespace, which was configured with persistent storage. Your responsibility 
 is re-establish the Deployment while ensuring data is preserved by reusing 
@@ -27,6 +30,16 @@ to use the PVC created in the previous step.
 ● Ensure the MariaDB Deployment is running and Stable
 
 #command
+
+
+#로컬 스토리지 클래스 이름 확인
+k get sc
+---
+NAME         PROVISIONER           RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
+local-path   hostpath.csi.k8s.io   Retain          Immediate           false                  5m16s
+
+#pvc를 생성합니다.
+---
 k apply -f - <<EOF
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -43,9 +56,14 @@ spec:
   storageClassName: local-path
 EOF
 
-
+#pvc가 생성되었는지 확인합니다.
+---
 k get pvc -n mariadb
+NAME      STATUS   VOLUME       CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+mariadb   Bound    mariadb-pv   250Mi      RWO            local-path     <unset>                 4m36s
 
+#deploy yaml 파일에서 pvc를 사용하도록 수정합니다.
+---
 vi ~/mariadb-deploy.yaml
  apiVersion: apps/v1
 kind: Deployment
@@ -73,5 +91,14 @@ spec:
           persistentVolumeClaim:
             claimName: mariadb #<-- add pvc name here
 
-k apply -f~/mariadb-deploy.yaml
 
+# yaml 파일을 적용합니다.
+---
+k apply -f ~/mariadb-deploy.yaml
+deployment.apps/mariadb created
+
+#파드가 생성되었는지 확인합니다.
+---
+kubectl get pod -n mariadb
+NAME                       READY   STATUS    RESTARTS   AGE
+mariadb-5b556fdf59-8wkbp   1/1     Running   0          60s
