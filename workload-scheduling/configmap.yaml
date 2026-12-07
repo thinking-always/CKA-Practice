@@ -1,0 +1,78 @@
+#prepare the environment
+---
+kubectl create ns nginx-static
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/configmap/configmap.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/configmap/secret.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/configmap/service.yaml
+kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/configmap/deployment.yaml
+cat << EOF >> /etc/hosts
+192.168.56.40 web.k8s.local
+EOF
+
+#cleanup the environment
+---
+kubectl delete ns nginx-static
+sudo sed -i '/^192\.168\.56\.40 web\.k8s\.local$/d' /etc/hosts
+
+# TASK
+---
+There is an existing deployment called nginx-static in the nginx-static 
+namespace. The deployment contains a ConfigMap named nginx-config that 
+supports TLSv1.3 
+Update the nginx-config ConfigMap to allow TLSv1.2 connections.  
+Re-create, restart, or scale resources as necessary.
+By Using command to test the changes:
+[candidate@cka0001]$ curl -k --tls-max 1.2 https://web.k8s.local:30007
+
+
+#command
+#configmap을 수정합니다.
+k edit -n nginx-static cm nginx-config
+---
+apiVersion: v1
+data:
+  nginx.conf: |
+    events {}
+
+    http {
+      server {
+        listen 443 ssl;
+        server_name web.k8s.local;
+
+        ssl_certificate /etc/nginx/ssl/tls.crt;
+        ssl_certificate_key /etc/nginx/ssl/tls.key;
+
+        ssl_protocols TLSv1.3 TLSv1.2; #<- TLSv1.2을 추가합니다.
+        ssl_ciphers HIGH:!aNULL:!MD5;
+
+        location / {
+          return 200 "OK\n";
+        }
+      }
+    }
+kind: ConfigMap
+metadata:
+  creationTimestamp: "2026-12-05T07:06:03Z"
+  name: nginx-config
+  namespace: nginx-static
+  resourceVersion: "48589"
+  uid: 1ffee963-3cc5-4a32-9d73-be2a4c938611
+---
+
+
+# 파드의 이름을 확인 합니다.
+---
+k get -n nginx-static pod
+NAME                            READY   STATUS    RESTARTS   AGE
+nginx-static-7856d7568c-ff6xc   1/1     Running   0          13m
+
+# deployment rollout restart 또는 pod를 삭제하여 configmap을 적용합니다.
+---
+k delete -n nginx-static pod nginx-static-65c67d994c-glk7j
+kubectl rollout restart deployment nginx-static -n nginx-static
+
+
+# 문제에서 제공하는 api를 호출하여 TLSv1.2 연결이 되는지 확인합니다.
+---
+curl -k --tls-max 1.2 https://web.k8s.local:30007
+OK
