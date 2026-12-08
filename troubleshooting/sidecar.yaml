@@ -2,9 +2,11 @@
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/sidecar/deployment.yaml
 
 #cleanup the environment
+---
 kubectl delete deploy synergy-deployment
 
 #task
+---
 A legacy app needs to be integrated into the Kubernetes built-in logging 
 architecture (i.e. kubectl logs). Adding a streaming co-located container is a 
 good and common way to accomplish this requirement. 
@@ -21,6 +23,9 @@ Hint: Use a shared volume to expose the log file between the main
 application container and the sidecar
 
 #command
+
+#기존 deployment에 sidecar 컨테이너를 추가합니다. volume를 공유하여 로그 파일을 sidecar 컨테이너에서 tail할 수 있도록 합니다.
+---
 k edit deploy synergy-deployment
 containers:
       - command:
@@ -49,4 +54,22 @@ containers:
       - name: data
         emptyDir: {}
 
+#파드의 이름을 확인합니다.
+---
 k get pod
+NAME                                  READY   STATUS        RESTARTS   AGE
+synergy-deployment-64488f46b8-f6vbt   2/2     Running       0          20s
+synergy-deployment-6cdb65946b-26s7m   1/1     Terminating   0          21m
+
+
+#sidecar container의 로그를 확인합니다.
+---
+k logs synergy-deployment-64488f46b8-xwbs6 -c sidecar
+logging
+logging
+logging
+logging
+logging
+logging
+logging
+logging
