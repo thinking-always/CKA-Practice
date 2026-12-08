@@ -1,4 +1,5 @@
 #prepare the environment
+---
 cat << EOF >> /etc/hosts
 192.168.56.40 example.org
 EOF
@@ -7,10 +8,12 @@ kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/ingress/d
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/ingress/service.yaml
 
 #cleanup the environment
+---
 kubectl delete ns echo-sound
 sudo sed -i '/^192\.168\.56\.40 example\.org$/d' /etc/hosts
 
 #task
+---
 Create a new Ingress resource echo in the echo-sound namespace.
 ● Exposing Service echoserver-service on http://example.org/echo using 
 Service port 8080.
@@ -20,11 +23,15 @@ following command, which should return 200:
 http://example.org/echo
 
 #command
+
+# ingressclass 이름을 확인합니다.
+---
 k get ingressclasses.networking.k8s.io
 NAME    CONTROLLER             PARAMETERS   AGE
 nginx   k8s.io/ingress-nginx   <none>       2d1h
 
-
+#ingress를 생성합니다.
+---
 k apply -f - <<EOF
 apiVersion: networking.k8s.io/v1
 kind: Ingress
