@@ -1,12 +1,15 @@
 #prepare the environment
+---
 sudo sed -i 's|--etcd-servers=https://127.0.0.1:2379|--etcd-servers=https://192.168.56.41:2379|' /etc/kubernetes/manifests/kube-apiserver.yaml
 sudo sed -i '/requests:/a\      # It is recommended to allocate kube-scheduler'\''s resources to 10% of the worker node'\''s resources.' /etc/kubernetes/manifests/kube-scheduler.yaml
 sudo sed -i 's/cpu: 100m/cpu: 4/' /etc/kubernetes/manifests/kube-scheduler.yaml
 
 #cleanup the environment
+---
 # none
 
 #task
+---
 A kubeadm provisioned cluster was migrated to a new machine. Requires 
 configuration changes to run successfully.
 • We need fix a single-node cluster that got broken during machine migration.
@@ -19,8 +22,71 @@ take effect.
 • Finally, ensure the cluster, single node and all pods are Ready
 
 #command
+
+#kube-apiserver.yaml의 etcd-servers주소를 수정합니다.
+---
+cd /etc/kubernetes/manifests/
 sudo vi kube-apiserver.yaml
 --etcd-servers=https://192.168.56.40:2379 -> --etcd-servers=https://127.0.0.1:2379
 
+
+#파드의 상태를 확인합니다. kube-scheduler-k8s-master가 CrashLoopBackOff 상태입니다. 그외는 연쇄적적으로 CrashLoopBackOff 상태입니다.
+---
+NAMESPACE         NAME                                        READY   STATUS                     RESTARTS         AGE
+calico-system     calico-apiserver-5db8f44f4-lnctm            0/1     Running                    5 (132m ago)     7d1h
+calico-system     calico-apiserver-5db8f44f4-n26bp            0/1     Running                    5 (132m ago)     7d1h
+calico-system     calico-kube-controllers-6467b7c47b-7w5pq    0/1     CrashLoopBackOff           14 (65s ago)     7d1h
+calico-system     calico-node-bzkxn                           0/1     Running                    8 (132m ago)     7d1h
+calico-system     calico-typha-c889c75bb-5xp9z                1/1     Running                    7 (132m ago)     7d1h
+calico-system     csi-node-driver-6qdc7                       2/2     Running                    10 (132m ago)    7d1h
+cert-manager      cert-manager-5776fd696b-nqqg8               1/1     Running                    17 (13m ago)     7d1h
+cert-manager      cert-manager-cainjector-5dc4bf4cdf-g9hd7    0/1     CrashLoopBackOff           27 (3m55s ago)   7d1h
+cert-manager      cert-manager-webhook-6ff7dcb868-4q65l       1/1     Running                    14 (132m ago)    7d1h
+ingress-nginx     ingress-nginx-controller-5f54fcdbd7-gvmdp   1/1     Running                    5 (132m ago)     7d1h
+kube-system       coredns-66bc5c9577-grmvl                    1/1     Running                    5 (132m ago)     7d1h
+kube-system       coredns-66bc5c9577-jj2d9                    1/1     Running                    5 (132m ago)     7d1h
+kube-system       etcd-k8s-master                             1/1     Running                    5 (132m ago)     7d1h
+kube-system       kube-apiserver-k8s-master                   1/1     Running                    0                7d1h
+kube-system       kube-controller-manager-k8s-master          1/1     Running                    31 (14m ago)     7d1h
+kube-system       kube-proxy-rtwxq                            1/1     Running                    5 (132m ago)     7d1h
+kube-system       kube-scheduler-k8s-master                   0/1     UnexpectedAdmissionError   0                4d23h
+kube-system       metrics-server-5b57c547cb-jflfk             1/1     Running                    33 (57m ago)     7d1h
+nginx-gateway     ngf-nginx-gateway-fabric-869fb69457-6bwqz   0/1     CrashLoopBackOff           36 (3m53s ago)   7d1h
+tigera-operator   tigera-operator-8f8bdf4dd-dtpgn             1/1     Running                    30 (14m ago)     7d1h
+
+#kube-scheduler.yaml의 내용을 확인합니다
+#cpu가 4 로 설정되어 있습니다. worker 노드의 cpu가 4개이므로 10%인 0.4를 설정해야 합니다.
+---
 sudo vi kube-scheduler.yaml
-cpu: 4 - cpu: 100m
+
+resources:
+      requests:
+      # It is recommended to allocate kube-scheduler's resources to 10% of the worker node's resources.
+        cpu: 4 <- 100m으로 변경 #<- 테스트 환경에서는 100m으로 설정합니다.
+
+#노드의 cpu를 확인하기 위해서 아래 명령어를 사용합니다.
+k describe nodes
+
+#결과
+k get pod -A
+NAMESPACE         NAME                                        READY   STATUS    RESTARTS         AGE
+calico-system     calico-apiserver-5db8f44f4-lnctm            1/1     Running   5 (138m ago)     7d1h
+calico-system     calico-apiserver-5db8f44f4-n26bp            1/1     Running   5 (138m ago)     7d1h
+calico-system     calico-kube-controllers-6467b7c47b-7w5pq    1/1     Running   15 (7m11s ago)   7d1h
+calico-system     calico-node-bzkxn                           1/1     Running   8 (138m ago)     7d1h
+calico-system     calico-typha-c889c75bb-5xp9z                1/1     Running   7 (138m ago)     7d1h
+calico-system     csi-node-driver-6qdc7                       2/2     Running   10 (138m ago)    7d1h
+cert-manager      cert-manager-5776fd696b-nqqg8               1/1     Running   17 (19m ago)     7d1h
+cert-manager      cert-manager-cainjector-5dc4bf4cdf-g9hd7    1/1     Running   28 (10m ago)     7d1h
+cert-manager      cert-manager-webhook-6ff7dcb868-4q65l       1/1     Running   14 (138m ago)    7d1h
+ingress-nginx     ingress-nginx-controller-5f54fcdbd7-gvmdp   1/1     Running   5 (138m ago)     7d1h
+kube-system       coredns-66bc5c9577-grmvl                    1/1     Running   5 (138m ago)     7d1h
+kube-system       coredns-66bc5c9577-jj2d9                    1/1     Running   5 (138m ago)     7d1h
+kube-system       etcd-k8s-master                             1/1     Running   5 (138m ago)     7d1h
+kube-system       kube-apiserver-k8s-master                   1/1     Running   0                7d1h
+kube-system       kube-controller-manager-k8s-master          1/1     Running   31 (20m ago)     7d1h
+kube-system       kube-proxy-rtwxq                            1/1     Running   5 (138m ago)     7d1h
+kube-system       metrics-server-5b57c547cb-jflfk             1/1     Running   33 (63m ago)     7d1h
+nginx-gateway     ngf-nginx-gateway-fabric-869fb69457-6bwqz   1/1     Running   37 (9m59s ago)   7d1h
+tigera-operator   tigera-operator-8f8bdf4dd-dtpgn             1/1     Running   30 (20m ago)     7d1h
+
