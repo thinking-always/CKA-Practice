@@ -1,4 +1,5 @@
 #prepare the environment
+---
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/namespace-backend.yaml
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/namespace-frontend.yaml
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/deployment-backend.yaml
@@ -10,11 +11,13 @@ curl -o ~/netpol/netpol2.yaml https://raw.githubusercontent.com/kubetm/exam-c/ma
 curl -o ~/netpol/netpol3.yaml https://raw.githubusercontent.com/kubetm/exam-c/main/networkpolicy/netpol3.yaml
 
 #cleanup the environment
+---
 kubectl delete ns frontend
 kubectl delete ns backend
 rm -rf ~/netpol
 
 #task
+---
 We have frontend and backend Deployments in separate namespaces 
 (frontend and backend). They need to communicate.
 Analyze: Inspect the frontend and backend Deployments to understand their 
@@ -27,9 +30,41 @@ to apply. It must:
 Failure to follow these rules may result in a score reduction or zero
 
 #command
+
+#policy를 확인합니다.
+---
 k get networkpolicies.networking.k8s.io -n backend -o yaml
+
+apiVersion: v1
+items:
+- apiVersion: networking.k8s.io/v1
+  kind: NetworkPolicy
+  metadata:
+    creationTimestamp: "2026-12-03T12:49:40Z"
+    generation: 1
+    name: deny-all
+    namespace: backend
+    resourceVersion: "25648"
+    uid: 5982882a-0846-4948-9ed9-13c8aec769e9
+  spec:
+    podSelector: {}
+    policyTypes:
+    - Ingress
+    - Egress
+
+#파드의 ip를 확인합니다.
+---
 k get -n backend pod -o wide
-k exec -n frontend frontend-6d64f59cc5-mpgn2 -it -- curl 20.108.82.2012:8080
+
+#frontend 파드에서 backend로 curl를 실행합니다. 결과가 실패하면 netpol을 적용합니다.
+---
+k exec -n frontend frontend-6d64f59cc5-mpgn2 -it -- curl 20.108.82.201:8080
+
+#최소 권한인 netpol2.yaml를 적용합니다.
+---
 cd ~/netpol
 k apply -f netpol2.yaml
- exec -n frontend frontend-6d64f59cc5-mpgn2 -it -- curl 20.108.82.2012:8080
+
+#frontend 파드에서 backend로 curl를 실행합니다. 결과가 성공하면 netpol이 정상적으로 적용된 것입니다.
+---
+k exec -n frontend frontend-6d64f59cc5-mpgn2 -it -- curl 20.108.82.201:8080
