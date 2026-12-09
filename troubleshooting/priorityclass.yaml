@@ -1,13 +1,16 @@
 #prepare the environment
+---
 kubectl create ns priority
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/priorityclass/deployment-others.yaml
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/priorityclass/deployment-busybox.yaml
 
 #cleanup the environment
+---
 k delete priorityclass high-priority
 k delete ns priority
 
 #task
+---
 Create a new PriorityClass named high-priority for user-workloads with a 
 value that is one less than the highest existing user-defined priority class 
 value.  
@@ -21,6 +24,9 @@ Do not modify other Deployments running in the priority namespace. Failure
 to do so may result in a reduced score
 
 #command
+
+#priorityclass를 생성합니다.
+---
 k apply -f - <<EOF
 apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
@@ -29,13 +35,21 @@ metadata:
 value: 999999999
 EOF
 
+#생성된 priorityclass를 확인합니다.
+---
 k get priorityclasses.scheduling.k8s.io
+high-priority             999999999    false            13m    PreemptLowerPriority
+system-cluster-critical   2000000000   false            7d4h   PreemptLowerPriority
+system-node-critical      2000001000   false            7d4h   PreemptLowerPriority
 
-k edit -n priority deploy busybox-logger
+#priority 값을 deployment에 추가합니다.
+---
+k edit -n priority deployment busybox-logger
 #파드에 해당 옵션 추가 container이랑 같은 라인
 priorityClassName: high-priority
 
-
+#busybox 파드 배포가 우선적으로 되었는지 확인합니다.
+---
 k get pod -n priority
 NAME                              READY   STATUS    RESTARTS   AGE
 busybox-logger-66b4b75f4f-28pws   1/1     Running   0          103s
