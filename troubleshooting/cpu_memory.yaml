@@ -1,12 +1,15 @@
 #prepare the environment
+---
 kubectl create ns relative-fawn
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/resource/deployment-mariadb.yaml
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/resource/deployment-wordpress.yaml
 
 #cleanup the environment
+---
 kubectl delete ns relative-fawn
 
 #task
+---
 A WordPress application with 3 replicas in the relative-fawn namespace 
 consists of: cpu 1 memory 1024Mi  
 Adjust all Pod resource requests as follows:
@@ -22,32 +25,64 @@ After updates, confirm:
 • All Pods are running and ready.
 
 #command
-k get deployments.apps -A
-NAMESPACE         NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
-autoscale         apache-server              1/1     1            1           3d14h
-backend           backend                    1/1     1            1           39h
-calico-system     calico-apiserver           2/2     2            2           3d17h
-calico-system     calico-kube-controllers    1/1     1            1           3d17h
-calico-system     calico-typha               1/1     1            1           3d17h
-cert-manager      cert-manager               1/1     1            1           3d17h
-cert-manager      cert-manager-cainjector    1/1     1            1           3d17h
-cert-manager      cert-manager-webhook       1/1     1            1           3d17h
-frontend          frontend                   1/1     1            1           39h
-ingress-nginx     ingress-nginx-controller   1/1     1            1           3d17h
-kube-system       coredns                    2/2     2            2           3d17h
-kube-system       metrics-server             1/1     1            1           3d17h
-nginx-gateway     ngf-nginx-gateway-fabric   1/1     1            1           3d16h
-relative-fawn     mariadb                    1/1     1            1           7m50s
-#컴테이너 하나가 배포가 안됌
-relative-fawn     wordpress                  2/3     0            0           7m47s
-sp-culator        front-end                  3/3     3            3           3d13h
-tigera-operator   tigera-operator            1/1     1            1           3d17h
 
-#노드으 자원이 부족해서 생긴 문제
-k describe nodes 
+#노드의 자원 문제로 replicas 3개중 1개가 pending 상태입니다
+k get pod -n relative-fawn
+---
+mariadb-77b7cfc86c-zbqpd     1/1     Running   0          36s
+wordpress-6f4fc6c46f-6gbgp   1/1     Running   0          36s
+wordpress-6f4fc6c46f-8gnrv   1/1     Running   0          35s
+wordpress-6f4fc6c46f-bc8pm   0/1     Pending   0          35s
 
-#wordpress의 replicas를 먼저 0으로 설정
+
+#노드 cpu와 메모리가 대부분 사용중인걸 확인할수있습니다.
+k describe nodes
+---
+Capacity:
+  cpu:                4
+  ephemeral-storage:  30259180Ki
+  hugepages-2Mi:      0
+  memory:             3985832Ki
+  pods:               110
+Allocatable:
+  cpu:                4
+  ephemeral-storage:  27886860242
+  hugepages-2Mi:      0
+  memory:             3883432Ki
+  pods:               110
+
+
+(Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                3450m (86%)   2800m (70%)
+  memory             2930Mi (77%)  3140Mi (82%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+
+
+#wordpress의 replicas를 먼저 0으로 설정하여 cpu의 여유분을 확보합니다.
+---
 k edit deploy -n relative-fawn wordpress
 
-#wordpress의 cpu,memory 값을 600m로 수정
+#남은 cpuu와 메모리를 적당량 사용하면서 3등분합니다.
+---
+(Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests     Limits
+  --------           --------     ------
+  cpu                1450m (36%)  800m (20%)
+  memory             930Mi (24%)  1140Mi (30%)
+  ephemeral-storage  0 (0%)       0 (0%)
+  hugepages-2Mi      0 (0%)       0 (0%)
+
+#wordpress의 cpu,memory 값을 600m로 replicas를 다시 3으로 수정합니다.
+---
 k edit deploy -n relative-fawn wordpress
+
+#모든 파드가 정상적으로 올라오는걸 확인 할수 있습니다.
+---
+NAME                         READY   STATUS    RESTARTS   AGE
+mariadb-77b7cfc86c-zbqpd     1/1     Running   0          9m43s
+wordpress-78c76d9bbd-5v5hh   1/1     Running   0          35s
+wordpress-78c76d9bbd-prt7v   1/1     Running   0          35s
+wordpress-78c76d9bbd-r6w5d   1/1     Running   0          35s
