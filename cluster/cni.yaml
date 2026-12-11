@@ -1,0 +1,54 @@
+#prepare the environment
+---
+none
+
+#cleanup the environment
+---
+none
+
+#task
+---
+Install and configure a Container Network Interface (CNI) of your choice that 
+meets the specified requirements. Choose one of the following CNI options:  
+Flannel using the manifest:  
+(https://github.com/flannel-io/flannel/releases/download/v0.26.1/kube
+flannel.yml) 
+Calico using the manifest:  
+(https://raw.githubusercontent.com/projectcalico/calico/v3.29.2/manifests/ti
+gera-operator.yaml)
+Ensure the selected CNI is properly installed and configured in the Kubernetes 
+cluster.
+The CNI you choose must:
+• Let Pods communicate with each other
+• Support Network Policy enforcement
+• Install from manifest files (do not use Helm
+
+#command
+
+# 1. Tigera operator 설치 (CRD가 커서 apply 말고 create 사용)
+---
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.29.2/manifests/tigera-operator.yaml
+
+# 2. custom-resources 다운로드
+---
+curl -O https://raw.githubusercontent.com/projectcalico/calico/v3.29.2/manifests/custom-resources.yaml
+
+# 3. Pod CIDR 확인 (클러스터 Pod CIDR과 맞춰야 함)
+---
+kubectl cluster-info dump | grep -m1 cluster-cidr
+# 또는: kubectl get cm kubeadm-config -n kube-system -o yaml | grep podSubnet
+
+# 4. custom-resources.yaml의 cidr 수정 (기본값 192.168.0.0/16)
+---
+vi custom-resources.yaml
+#   ipPools:
+#   - cidr: <클러스터 Pod CIDR>
+
+# 5. 적용
+---
+kubectl create -f custom-resources.yaml
+
+# 6. 확인
+---
+kubectl get pods -n calico-system -w
+kubectl get nodes   # 모두 Ready
