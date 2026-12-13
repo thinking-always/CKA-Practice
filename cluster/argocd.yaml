@@ -1,9 +1,11 @@
 #prepare the environment
+---
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/helm/argocd-3.1.8/application-crd.yaml
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/helm/argocd-3.1.8/applicationset-crd.yaml
 kubectl create -f https://raw.githubusercontent.com/kubetm/exam-c/main/helm/argocd-3.1.8/appproject-crd.yaml
 
 #cleanup the environment
+---
 helm uninstall argocd -n argocd
 helm repo remove argo
 kubectl delete -f https://raw.githubusercontent.com/kubetm/exam-c/main/helm/argocd-3.1.8/application-crd.yaml
@@ -13,6 +15,7 @@ kubectl delete ns argocd
 rm -rf ~/argo-helm.yaml
 
 #task
+---
 Install Argo CD in the cluster:
 Add the official Argo CD Helm repository with the name argo. 
 * Repository Path: https://argoproj.github.io/argo-helm/
@@ -26,14 +29,40 @@ Install it in the argocd namespace and configure it to not install CRDs.
 You do not need to configure access to the Argo CD server UI
 
 #command
+
+#helm repo를 추가합니다.
+---
 helm repo add argo https://argoproj.github.io/argo-helm/
 
+#helm repo가 정상적으로 추가 되었는지 확인합니다.
+---
 helm repo list
 
+#repo relase를 확인합니다.
+---
 helm search repo
+NAME                            CHART VERSION   APP VERSION     DESCRIPTION
+argo/argo                       1.0.0           v2.12.5         A Helm chart for Argo Workflows
+argo/argo-cd                    10.20.6         v3.6.4          A Helm chart for Argo CD, a declarative, GitOps...
+argo/argo-ci                    1.0.0           v1.0.0-alpha2   A Helm chart for Argo-CI
+argo/argo-events                2.4.28          v1.9.11         A Helm chart for Argo Events, the event-driven ...
+argo/argo-lite                  0.1.0                           Lighweight workflow engine for Kubernetes
+argo/argo-rollouts              2.43.12         v1.10.2         A Helm chart for Argo Rollouts
+argo/argo-workflows             2.0.21          v4.1.7          A Helm chart for Argo Workflows
+argo/argocd-applicationset      1.12.1          v0.4.1          A Helm chart for installing ArgoCD ApplicationSet
+argo/argocd-apps                2.0.10                          A Helm chart for managing additional Argo CD Ap...
+argo/argocd-image-updater       1.5.1           v1.5.0          A Helm chart for Argo CD Image Updater, a tool ...
+argo/argocd-notifications       1.8.1           v1.2.1          A Helm chart for ArgoCD notifications, an add-o...
 
+
+#문제 요구조건에 맞게 탬플릿을 추가합니다.
+---
 helm template argocd argo/argo-cd -n argocd --version 8.6.4 --set crds.install=false >  ~/argo-helm.yaml
 
+#helm을 설치합니다.
+---
 helm install argocd argo/argo-cd -n argocd --version 8.6.4 --set crds.install=false --create-namespace
 
+#배포된 파드를 조회합니다.
+---
 k get pod -A
