@@ -44,3 +44,5 @@ EOF
 k get sc
 NAME                    PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
 low-latency (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  22s
+
+practice=1
