@@ -40,3 +40,5 @@ spec:
   behavior:
     scaleDown:
       stabilizationWindowSeconds: 30
+
+practice time =1
