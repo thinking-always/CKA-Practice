@@ -76,3 +76,5 @@ kubectl rollout restart deployment nginx-static -n nginx-static
 ---
 curl -k --tls-max 1.2 https://web.k8s.local:30007
 OK
+
+practice1
