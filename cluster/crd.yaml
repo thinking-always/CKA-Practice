@@ -1,0 +1,88 @@
+#prepare the environment
+---
+none
+
+#cleanup the environment
+---
+rm -rf ~/resources.yaml
+rm -rf ~/subject.yaml
+
+#task
+---
+Verify the cert-manager application which has been deployed in the cluster.
+Create a list of all cert-manager Custom Resource Definitions (CRDs) and save 
+it to ~/resources.yaml.
+Make sure kubectl's default output format and use kubectl to list CRDs.
+Do not set an output format
+Failure to do so sill result in a reduced score.
+Using kubectl, extract the documentation for the subject.
+specification field of the Certificate Custom Resource and save it to 
+~/subject.yaml.
+You may use any output format that kubectl supports
+
+#command
+
+#cert-manager라는 이름이 들어간 crd 리스트를 ~/resources.yaml 파일에 넣습니다,
+---
+k get crd | grep cert-manager > ~/resources.yaml
+certificaterequests.cert-manager.io                     2026-12-01T10:54:09Z
+certificates.cert-manager.io                            2026-12-01T10:54:09Z
+challenges.acme.cert-manager.io                         2026-12-01T10:54:10Z
+clusterissuers.cert-manager.io                          2026-12-01T10:54:10Z
+issuers.cert-manager.io                                 2026-12-01T10:54:10Z
+orders.acme.cert-manager.io                             2026-12-01T10:54:09Z
+
+#파일에 리스트가 잘 들어 갔는지 확인합니다.
+---
+cat ~/resources.yaml
+
+# Certificate 리소스(cert-manager.io)의 필드 구조 확인
+---
+k explain certificates.
+GROUP:      cert-manager.io
+KIND:       Certificate
+VERSION:    v1
+
+DESCRIPTION:
+    A Certificate resource should be created to ensure an up to date and signed
+    X.509 certificate is stored in the Kubernetes Secret resource named in
+    `spec.secretName`.
+
+    The stored certificate will be renewed before it expires (as configured by
+    `spec.renewBefore`).
+
+FIELDS:
+  apiVersion    <string>
+    APIVersion defines the versioned schema of this representation of an object.
+    Servers should convert recognized schemas to the latest internal value, and
+    may reject unrecognized values. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+
+  kind  <string>
+    Kind is a string value representing the REST resource this object
+    represents. Servers may infer this from the endpoint the client submits
+    requests to. Cannot be updated. In CamelCase. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+
+  metadata      <ObjectMeta>
+    Standard object's metadata. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+
+  spec  <Object>
+    Specification of the desired state of the Certificate resource.
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
+
+  status        <Object>
+    Status of the Certificate.
+    This is set and managed automatically.
+    Read-only.
+    More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
+
+# Certificate의 spec.subject 필드 설명을 ~/subject.yaml에 저장
+---
+k explain certificates.spec.subject > ~/subject.yaml
+
+# 파일 내용이 잘 저장 됐는지 확인합니다.
+---
+cat ~/subject.yaml
