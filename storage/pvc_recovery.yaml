@@ -102,3 +102,6 @@ deployment.apps/mariadb created
 kubectl get pod -n mariadb
 NAME                       READY   STATUS    RESTARTS   AGE
 mariadb-5b556fdf59-8wkbp   1/1     Running   0          60s
+
+
+practice = 1
