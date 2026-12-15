@@ -68,3 +68,5 @@ k apply -f netpol2.yaml
 #frontend 파드에서 backend로 curl를 실행합니다. 결과가 성공하면 netpol이 정상적으로 적용된 것입니다.
 ---
 k exec -n frontend frontend-6d64f59cc5-mpgn2 -it -- curl 20.108.82.201:8080
+
+practice = 1
