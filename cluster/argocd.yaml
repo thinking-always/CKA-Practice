@@ -66,3 +66,5 @@ helm install argocd argo/argo-cd -n argocd --version 8.6.4 --set crds.install=fa
 #배포된 파드를 조회합니다.
 ---
 k get pod -A
+
+practice = 1
