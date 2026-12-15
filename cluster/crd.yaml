@@ -86,3 +86,5 @@ k explain certificates.spec.subject > ~/subject.yaml
 # 파일 내용이 잘 저장 됐는지 확인합니다.
 ---
 cat ~/subject.yaml
+
+practice = 1
