@@ -58,3 +58,5 @@ busybox-logger-66b4b75f4f-b4dsd   1/1     Running   0          3m9s
 others-748b8ff466-l9k55           0/1     Pending   0          3m9s
 others-748b8ff466-qbmfl           0/1     Pending   0          102s
 others-748b8ff466-zhgtx           0/1     Pending   0          4m1s
+
+practice = 1
