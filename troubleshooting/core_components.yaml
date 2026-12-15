@@ -32,6 +32,7 @@ sudo vi kube-apiserver.yaml
 
 #파드의 상태를 확인합니다. kube-scheduler-k8s-master가 CrashLoopBackOff 상태입니다. 그외는 연쇄적적으로 CrashLoopBackOff 상태입니다.
 ---
+k get pod -A
 NAMESPACE         NAME                                        READY   STATUS                     RESTARTS         AGE
 calico-system     calico-apiserver-5db8f44f4-lnctm            0/1     Running                    5 (132m ago)     7d1h
 calico-system     calico-apiserver-5db8f44f4-n26bp            0/1     Running                    5 (132m ago)     7d1h
@@ -65,9 +66,11 @@ resources:
         cpu: 4 <- 100m으로 변경 #<- 테스트 환경에서는 100m으로 설정합니다.
 
 #노드의 cpu를 확인하기 위해서 아래 명령어를 사용합니다.
+---
 k describe nodes
 
 #결과
+---
 k get pod -A
 NAMESPACE         NAME                                        READY   STATUS    RESTARTS         AGE
 calico-system     calico-apiserver-5db8f44f4-lnctm            1/1     Running   5 (138m ago)     7d1h
@@ -90,3 +93,4 @@ kube-system       metrics-server-5b57c547cb-jflfk             1/1     Running   
 nginx-gateway     ngf-nginx-gateway-fabric-869fb69457-6bwqz   1/1     Running   37 (9m59s ago)   7d1h
 tigera-operator   tigera-operator-8f8bdf4dd-dtpgn             1/1     Running   30 (20m ago)     7d1h
 
+practice = 1
