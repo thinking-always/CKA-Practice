@@ -120,3 +120,5 @@ k get svc -A
 
 #api를 호출하여 정상적으로 설정 되었는지 확인합니다.
 curl -k https://gateway.web.k8s.local:31199
+
+practice = 1
