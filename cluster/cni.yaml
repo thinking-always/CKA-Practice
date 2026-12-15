@@ -52,3 +52,5 @@ kubectl create -f custom-resources.yaml
 ---
 kubectl get pods -n calico-system -w
 kubectl get nodes   # 모두 Ready
+
+practice = 1
